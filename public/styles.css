@@ -1,349 +1,43 @@
-
-<!doctype html>
-<html lang="es">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Transcriptor Multiformato</title>
-    <link rel="stylesheet" href="/styles.css">
-
-    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs" type="module"></script>
-    <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
-</head>
-<body>
-
-<div class="container">
-
-    <!-- LOGO -->
-    <header class="brand">
-        <div class="brand-icon">
-            <svg viewBox="0 0 100 100" fill="none">
-                <path d="M27 18 H58 L73 33 V48"
-                    stroke="currentColor"
-                    stroke-width="9"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"/>
-
-                <path d="M58 18 V34 H73"
-                    stroke="currentColor"
-                    stroke-width="9"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"/>
-
-                <path d="M73 55 V72 H43"
-                    stroke="currentColor"
-                    stroke-width="9"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"/>
-
-                <path d="M54 61 L43 72 L54 83"
-                    stroke="currentColor"
-                    stroke-width="9"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"/>
-            </svg>
-        </div>
-
-        <div class="brand-info">
-            <div class="brand-name">TRANSFORM</div>
-            <div class="brand-subtitle">FILE CONVERSION STUDIO</div>
-        </div>
-    </header>
-
-    <!-- PRESENTACIÓN -->
-    <header class="hero">
-        <div>
-            <span class="tag">TRANSCRIPTOR MULTIFORMATO</span>
-            <h1>Convierte tus archivos<br>en texto.</h1>
-            <p>Audio, imágenes y documentos en un solo lugar.</p>
-        </div>
-    </header>
-
-    <!-- CARGA -->
-    <section class="card uploader">
-
-        <div class="dropzone" id="dropzone">
-            <div class="icon">＋</div>
-            <h2>Selecciona o arrastra tus archivos</h2>
-            <p>Máximo 3 archivos · TXT, PDF, DOCX, imágenes y audio</p>
-            <button class="btn" id="btnSeleccionar">Escoger archivos</button>
-        </div>
-
-        <input type="file" id="archivos" multiple hidden accept=".mp3,.wav,.m4a,.aac,.ogg,.flac,.png,.jpg,.jpeg,.webp,.bmp,.tiff,.pdf,.docx,.txt">
-
-        <div id="listaArchivos" class="file-list"></div>
-
-        <button class="btn primary" id="btnTranscribir" disabled>
-            PROCESAR ARCHIVOS
-        </button>
-
-    </section>
-
-    <!-- FORMATOS -->
-    <section class="formats">
-
-        <div>
-            <b>🎧 AUDIO</b>
-            <small>MP3, WAV, M4A, FLAC...</small>
-        </div>
-
-        <div>
-            <b>🖼️ IMAGEN</b>
-            <small>PNG, JPG, WEBP...</small>
-        </div>
-
-        <div>
-            <b>📄 DOCUMENTO</b>
-            <small>PDF, DOCX, TXT</small>
-        </div>
-
-    </section>
-
-    <!-- RESULTADOS -->
-    <section id="results"></section>
-
-    <!-- FOOTER -->
-    <footer class="footer">
-        <div class="footer-brand">TRANSFORM</div>
-        <p>Herramienta de conversión multiformato.</p>
-    </footer>
-
-</div>
-
-<script type="module">
-
-const input = document.getElementById('archivos'),
-btn = document.getElementById('btnSeleccionar'),
-zone = document.getElementById('dropzone'),
-list = document.getElementById('listaArchivos'),
-process = document.getElementById('btnTranscribir'),
-results = document.getElementById('results');
-
-let files = [];
-
-btn.onclick = () => input.click();
-
-input.onchange = () => {
-    add(input.files);
-    input.value = '';
-};
-
-['dragenter', 'dragover'].forEach(e =>
-    zone.addEventListener(e, x => {
-        x.preventDefault();
-        zone.classList.add('active');
-    })
-);
-
-['dragleave', 'drop'].forEach(e =>
-    zone.addEventListener(e, x => {
-        x.preventDefault();
-        zone.classList.remove('active');
-    })
-);
-
-zone.addEventListener('drop', e => add(e.dataTransfer.files));
-
-function add(items) {
-    for (const f of items) {
-        if (files.length >= 3) {
-            alert('Máximo 3 archivos.');
-            break;
-        }
-
-        if (!files.some(x => x.name === f.name && x.size === f.size))
-            files.push(f);
-    }
-
-    show();
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 65px;
 }
 
-function show() {
-    list.innerHTML = '';
-
-    files.forEach((f, i) => {
-        let d = document.createElement('div');
-        d.className = 'file-item';
-
-        d.innerHTML = `
-            <div>
-                <strong>${esc(f.name)}</strong>
-                <small>${size(f.size)}</small>
-            </div>
-            <button type="button">×</button>
-        `;
-
-        d.querySelector('button').onclick = () => {
-            files.splice(i, 1);
-            show();
-        };
-
-        list.append(d);
-    });
-
-    process.disabled = !files.length;
+.brand-icon {
+    width: 48px;
+    height: 48px;
+    background: var(--accent);
+    color: white;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
 }
 
-function esc(s) {
-    let d = document.createElement('div');
-    d.textContent = s;
-    return d.innerHTML;
+.brand-icon svg {
+    width: 29px;
+    height: 29px;
 }
 
-function size(n) {
-    return n < 1024
-        ? n + ' B'
-        : n < 1048576
-        ? (n / 1024).toFixed(1) + ' KB'
-        : (n / 1048576).toFixed(1) + ' MB';
+.brand-info {
+    display: flex;
+    flex-direction: column;
 }
 
-process.onclick = async () => {
-    process.disabled = true;
-    process.textContent = 'PROCESANDO...';
-    results.innerHTML = '';
-
-    try {
-        for (const f of files) {
-            let text = '';
-
-            try {
-                const ext = f.name.split('.').pop().toLowerCase();
-
-                // TXT
-                if (ext === 'txt') {
-                    text = await f.text();
-                }
-
-                // IMÁGENES
-                else if (['png', 'jpg', 'jpeg', 'webp', 'bmp', 'tiff'].includes(ext)) {
-                    const r = await Tesseract.recognize(f, 'spa+eng');
-                    text = r.data.text;
-                }
-
-                // PDF
-                else if (ext === 'pdf') {
-                    const pdfjs = await import(
-                        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs'
-                    );
-
-                    pdfjs.GlobalWorkerOptions.workerSrc =
-                        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs';
-
-                    const pdf = await pdfjs.getDocument({
-                        data: await f.arrayBuffer()
-                    }).promise;
-
-                    let parts = [];
-
-                    for (let p = 1; p <= pdf.numPages; p++) {
-                        const page = await pdf.getPage(p),
-                        content = await page.getTextContent();
-
-                        let t = content.items.map(x => x.str).join(' ');
-
-                        if (!t.trim()) {
-                            const canvas = document.createElement('canvas'),
-                            v = page.getViewport({ scale: 2 });
-
-                            canvas.width = v.width;
-                            canvas.height = v.height;
-
-                            await page.render({
-                                canvasContext: canvas.getContext('2d'),
-                                viewport: v
-                            }).promise;
-
-                            const r = await Tesseract.recognize(canvas, 'spa+eng');
-                            t = r.data.text;
-                        }
-
-                        parts.push('--- Página ' + p + ' ---\n' + t);
-                    }
-
-                    text = parts.join('\n\n');
-                }
-
-                // DOCX
-                else if (ext === 'docx') {
-                    const ab = await f.arrayBuffer();
-                    const res = await mammoth.extractRawText({ arrayBuffer: ab });
-                    text = res.value;
-                }
-
-                // AUDIO
-                else if (['mp3', 'wav', 'm4a', 'aac', 'ogg', 'flac'].includes(ext)) {
-                    const fd = new FormData();
-                    fd.append('file', f);
-
-                    const response = await fetch('/api/transcribe', {
-                        method: 'POST',
-                        body: fd
-                    });
-
-                    const data = await response.json();
-
-                    if (!response.ok)
-                        throw new Error(data.error || 'Error de transcripción');
-
-                    text = data.text || '';
-                }
-
-                else {
-                    throw new Error('Formato no compatible.');
-                }
-
-            } catch (e) {
-                text = 'ERROR: ' + e.message;
-            }
-
-            render(f.name, text);
-        }
-
-    } finally {
-        process.disabled = !files.length;
-        process.textContent = 'PROCESAR ARCHIVOS';
-    }
-};
-
-function render(name, text) {
-    const card = document.createElement('article');
-    card.className = 'result-card';
-
-    card.innerHTML = `
-        <div class="result-header">
-            <div>
-                <span class="type">RESULTADO</span>
-                <h3>${esc(name)}</h3>
-            </div>
-            <button class="copy">COPIAR</button>
-        </div>
-        <textarea readonly></textarea>
-    `;
-
-    card.querySelector('textarea').value = text;
-
-    card.querySelector('.copy').onclick = async () => {
-        try {
-            await navigator.clipboard.writeText(text);
-            card.querySelector('.copy').textContent = 'COPIADO';
-
-            setTimeout(() => {
-                card.querySelector('.copy').textContent = 'COPIAR';
-            }, 1500);
-
-        } catch {
-            alert('No se pudo copiar el texto.');
-        }
-    };
-
-    results.append(card);
+.brand-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    color: var(--text);
 }
 
-</script>
-</body>
-</html>
-        .brand-subtitle {
-    text-decoration: none;
+.brand-subtitle {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--text-secondary);
+    margin-top: 3px;
 }
