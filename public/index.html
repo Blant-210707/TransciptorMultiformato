@@ -15,6 +15,43 @@
 
 <div class="container">
 
+    <!-- LOGO -->
+    <header class="brand">
+        <div class="brand-icon">
+            <svg viewBox="0 0 100 100" fill="none">
+                <path d="M27 18 H58 L73 33 V48"
+                    stroke="currentColor"
+                    stroke-width="9"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"/>
+
+                <path d="M58 18 V34 H73"
+                    stroke="currentColor"
+                    stroke-width="9"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"/>
+
+                <path d="M73 55 V72 H43"
+                    stroke="currentColor"
+                    stroke-width="9"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"/>
+
+                <path d="M54 61 L43 72 L54 83"
+                    stroke="currentColor"
+                    stroke-width="9"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"/>
+            </svg>
+        </div>
+
+        <div class="brand-info">
+            <div class="brand-name">TRANSFORM</div>
+            <div class="brand-subtitle">FILE CONVERSION STUDIO</div>
+        </div>
+    </header>
+
+    <!-- PRESENTACIÓN -->
     <header class="hero">
         <div>
             <span class="tag">TRANSCRIPTOR MULTIFORMATO</span>
@@ -23,6 +60,7 @@
         </div>
     </header>
 
+    <!-- CARGA -->
     <section class="card uploader">
 
         <div class="dropzone" id="dropzone">
@@ -42,6 +80,7 @@
 
     </section>
 
+    <!-- FORMATOS -->
     <section class="formats">
 
         <div>
@@ -61,7 +100,14 @@
 
     </section>
 
+    <!-- RESULTADOS -->
     <section id="results"></section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-brand">TRANSFORM</div>
+        <p>Herramienta de conversión multiformato.</p>
+    </footer>
 
 </div>
 
@@ -78,7 +124,10 @@ let files = [];
 
 btn.onclick = () => input.click();
 
-input.onchange = () => add(input.files);
+input.onchange = () => {
+    add(input.files);
+    input.value = '';
+};
 
 ['dragenter', 'dragover'].forEach(e =>
     zone.addEventListener(e, x => {
@@ -155,99 +204,107 @@ process.onclick = async () => {
     process.textContent = 'PROCESANDO...';
     results.innerHTML = '';
 
-    for (const f of files) {
-        let text = '';
+    try {
+        for (const f of files) {
+            let text = '';
 
-        try {
-            const ext = f.name.split('.').pop().toLowerCase();
+            try {
+                const ext = f.name.split('.').pop().toLowerCase();
 
-            if (ext === 'txt') {
-                text = await f.text();
-            }
-
-            else if (['png', 'jpg', 'jpeg', 'webp', 'bmp', 'tiff'].includes(ext)) {
-                const r = await Tesseract.recognize(f, 'spa+eng');
-                text = r.data.text;
-            }
-
-            else if (ext === 'pdf') {
-                const pdfjs = await import(
-                    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs'
-                );
-
-                pdfjs.GlobalWorkerOptions.workerSrc =
-                    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs';
-
-                const pdf = await pdfjs.getDocument({
-                    data: await f.arrayBuffer()
-                }).promise;
-
-                let parts = [];
-
-                for (let p = 1; p <= pdf.numPages; p++) {
-                    const page = await pdf.getPage(p),
-                    content = await page.getTextContent();
-
-                    let t = content.items.map(x => x.str).join(' ');
-
-                    if (!t.trim()) {
-                        const canvas = document.createElement('canvas'),
-                        v = page.getViewport({ scale: 2 });
-
-                        canvas.width = v.width;
-                        canvas.height = v.height;
-
-                        await page.render({
-                            canvasContext: canvas.getContext('2d'),
-                            viewport: v
-                        }).promise;
-
-                        const r = await Tesseract.recognize(canvas, 'spa+eng');
-                        t = r.data.text;
-                    }
-
-                    parts.push('--- Página ' + p + ' ---\n' + t);
+                // TXT
+                if (ext === 'txt') {
+                    text = await f.text();
                 }
 
-                text = parts.join('\n\n');
+                // IMÁGENES
+                else if (['png', 'jpg', 'jpeg', 'webp', 'bmp', 'tiff'].includes(ext)) {
+                    const r = await Tesseract.recognize(f, 'spa+eng');
+                    text = r.data.text;
+                }
+
+                // PDF
+                else if (ext === 'pdf') {
+                    const pdfjs = await import(
+                        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs'
+                    );
+
+                    pdfjs.GlobalWorkerOptions.workerSrc =
+                        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs';
+
+                    const pdf = await pdfjs.getDocument({
+                        data: await f.arrayBuffer()
+                    }).promise;
+
+                    let parts = [];
+
+                    for (let p = 1; p <= pdf.numPages; p++) {
+                        const page = await pdf.getPage(p),
+                        content = await page.getTextContent();
+
+                        let t = content.items.map(x => x.str).join(' ');
+
+                        if (!t.trim()) {
+                            const canvas = document.createElement('canvas'),
+                            v = page.getViewport({ scale: 2 });
+
+                            canvas.width = v.width;
+                            canvas.height = v.height;
+
+                            await page.render({
+                                canvasContext: canvas.getContext('2d'),
+                                viewport: v
+                            }).promise;
+
+                            const r = await Tesseract.recognize(canvas, 'spa+eng');
+                            t = r.data.text;
+                        }
+
+                        parts.push('--- Página ' + p + ' ---\n' + t);
+                    }
+
+                    text = parts.join('\n\n');
+                }
+
+                // DOCX
+                else if (ext === 'docx') {
+                    const ab = await f.arrayBuffer();
+                    const res = await mammoth.extractRawText({ arrayBuffer: ab });
+                    text = res.value;
+                }
+
+                // AUDIO
+                else if (['mp3', 'wav', 'm4a', 'aac', 'ogg', 'flac'].includes(ext)) {
+                    const fd = new FormData();
+                    fd.append('file', f);
+
+                    const response = await fetch('/api/transcribe', {
+                        method: 'POST',
+                        body: fd
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok)
+                        throw new Error(data.error || 'Error de transcripción');
+
+                    text = data.text || '';
+                }
+
+                else {
+                    throw new Error('Formato no compatible.');
+                }
+
+            } catch (e) {
+                text = 'ERROR: ' + e.message;
             }
 
-            else if (ext === 'docx') {
-                const ab = await f.arrayBuffer();
-                const res = await mammoth.extractRawText({ arrayBuffer: ab });
-                text = res.value;
-            }
-
-            else if (['mp3', 'wav', 'm4a', 'aac', 'ogg', 'flac'].includes(ext)) {
-                const fd = new FormData();
-                fd.append('file', f);
-
-                const response = await fetch('/api/transcribe', {
-                    method: 'POST',
-                    body: fd
-                });
-
-                const data = await response.json();
-
-                if (!response.ok)
-                    throw new Error(data.error || 'Error de transcripción');
-
-                text = data.text || '';
-            }
-
-            else {
-                throw new Error('Formato no compatible.');
-            }
-
-        } catch (e) {
-            text = 'ERROR: ' + e.message;
+            render(f.name, text);
         }
 
-        render(f.name, text);
+    } finally {
+        process.disabled = !files.length;
+        process.textContent = 'PROCESAR ARCHIVOS';
     }
-
-    process.disabled = false;
-    process.textContent = 'PROCESAR ARCHIVOS';
 };
 
 function render(name, text) {
@@ -267,8 +324,19 @@ function render(name, text) {
 
     card.querySelector('textarea').value = text;
 
-    card.querySelector('.copy').onclick = () =>
-        navigator.clipboard.writeText(text);
+    card.querySelector('.copy').onclick = async () => {
+        try {
+            await navigator.clipboard.writeText(text);
+            card.querySelector('.copy').textContent = 'COPIADO';
+
+            setTimeout(() => {
+                card.querySelector('.copy').textContent = 'COPIAR';
+            }, 1500);
+
+        } catch {
+            alert('No se pudo copiar el texto.');
+        }
+    };
 
     results.append(card);
 }
