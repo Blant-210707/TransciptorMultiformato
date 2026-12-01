@@ -1,0 +1,265 @@
+@font-face {
+    font-family: "PM";
+    src: url("../fonts/PM.ttf") format("truetype");
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #080b12;
+    color: #f4f7ff;
+    font-family: PM, Arial, sans-serif;
+}
+
+.container {
+    width: min(1100px, 92%);
+    margin: auto;
+    padding: 50px 0;
+}
+
+.hero {
+    padding: 20px 0 35px;
+}
+
+.tag {
+    color: #63e6ff;
+    font-size: 12px;
+    letter-spacing: 3px;
+}
+
+h1 {
+    font-size: clamp(40px, 7vw, 78px);
+    line-height: .95;
+    margin: 14px 0;
+}
+
+.hero p {
+    color: #9ba8bd;
+    font-family: Arial, sans-serif;
+}
+
+.card {
+    background: #101621;
+    border: 1px solid #263246;
+    border-radius: 22px;
+    padding: 25px;
+}
+
+.dropzone {
+    border: 2px dashed #344258;
+    border-radius: 18px;
+    padding: 45px 20px;
+    text-align: center;
+    transition: .2s;
+}
+
+.dropzone.active {
+    border-color: #63e6ff;
+    background: #111d29;
+}
+
+.icon {
+    font-size: 50px;
+    color: #63e6ff;
+}
+
+.dropzone h2 {
+    margin: 10px 0;
+}
+
+.dropzone p {
+    color: #8794a9;
+    font-family: Arial, sans-serif;
+}
+
+.btn {
+    border: 0;
+    border-radius: 10px;
+    padding: 13px 20px;
+    cursor: pointer;
+    background: #202b3d;
+    color: white;
+    font-family: inherit;
+    font-weight: bold;
+}
+
+.btn.primary {
+    width: 100%;
+    margin-top: 18px;
+    background: #63e6ff;
+    color: #061018;
+}
+
+.btn:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+}
+
+.file-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.file-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 13px 15px;
+    background: #171f2d;
+    border: 1px solid #29364a;
+    border-radius: 12px;
+}
+
+.file-item strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.file-item small {
+    display: block;
+    color: #77869e;
+    margin-top: 4px;
+    font-family: Arial, sans-serif;
+}
+
+.file-item button {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 50%;
+    background: #2b1720;
+    color: #ff718e;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.formats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 18px 0 45px;
+}
+
+.formats div {
+    background: #101621;
+    border: 1px solid #202c3e;
+    padding: 17px;
+    border-radius: 13px;
+}
+
+.formats b {
+    display: block;
+    color: #63e6ff;
+}
+
+.formats small {
+    color: #77869e;
+    font-family: Arial, sans-serif;
+}
+
+.section-title {
+    margin-bottom: 18px;
+}
+
+.section-title h2 {
+    font-size: 35px;
+    margin: 7px 0 0;
+}
+
+.result-card {
+    background: #101621;
+    border: 1px solid #263246;
+    border-radius: 18px;
+    margin: 15px 0;
+    padding: 20px;
+}
+
+.result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.result-header h3 {
+    margin: 8px 0 15px;
+    word-break: break-word;
+}
+
+.type {
+    color: #63e6ff;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.copy {
+    border: 1px solid #344258;
+    background: transparent;
+    color: #aebbd0;
+    padding: 10px 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+textarea {
+    width: 100%;
+    min-height: 280px;
+    resize: vertical;
+    background: #080b12;
+    border: 1px solid #263246;
+    border-radius: 12px;
+    padding: 18px;
+    color: #eaf0fb;
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+}
+
+details {
+    margin-top: 15px;
+    color: #aebbd0;
+    font-family: Arial, sans-serif;
+}
+
+summary {
+    cursor: pointer;
+}
+
+.segments {
+    margin-top: 10px;
+    display: grid;
+    gap: 8px;
+}
+
+.segments div {
+    padding: 8px 10px;
+    background: #171f2d;
+    border-radius: 8px;
+}
+
+.alert {
+    background: #291b20;
+    color: #ff9caf;
+    border: 1px solid #55303a;
+    padding: 12px 15px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
+@media (max-width: 700px) {
+    .formats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .result-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
