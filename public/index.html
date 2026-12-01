@@ -7,7 +7,6 @@
     <title>TRANSFORM | Transcriptor Multiformato</title>
     <link rel="stylesheet" href="styles.css">
 
-    <!-- Librerías -->
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -20,14 +19,23 @@
     <header class="brand">
         <div class="brand-icon">
             <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M7 3.5H14L19 8.5V20.5H7V3.5Z"
-                      stroke="currentColor" stroke-width="1.8"
+                <path d="M14.5 5H18V8.5"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
                       stroke-linejoin="round"/>
-                <path d="M14 3.5V8.5H19"
-                      stroke="currentColor" stroke-width="1.8"
+                <path d="M18 5L13 10"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"/>
+                <path d="M9.5 19H6V15.5"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
                       stroke-linejoin="round"/>
-                <path d="M10 12H16M10 15H16M10 18H14"
-                      stroke="currentColor" stroke-width="1.8"
+                <path d="M6 19L11 14"
+                      stroke="currentColor"
+                      stroke-width="2"
                       stroke-linecap="round"/>
             </svg>
         </div>
@@ -49,7 +57,7 @@
         </p>
     </section>
 
-    <!-- CARGA DE ARCHIVOS -->
+    <!-- CARGA -->
     <section class="card uploader">
 
         <div class="dropzone" id="dropzone">
@@ -78,7 +86,6 @@
                 hidden
                 accept=".mp3,.wav,.m4a,.ogg,.mp4,.webm,.jpg,.jpeg,.png,.webp,.bmp,.pdf,.docx,.txt"
             >
-
         </div>
 
         <div class="file-list" id="listaArchivos"></div>
@@ -126,6 +133,7 @@
         <div class="section-title">
             <span class="tag">RESULTADOS</span>
             <h2>Texto extraído</h2>
+
             <p>
                 Aquí aparecerá el contenido procesado de tus archivos.
             </p>
@@ -150,7 +158,6 @@
 </div>
 
 <script>
-    // Configuración de PDF.js
     pdfjsLib.GlobalWorkerOptions.workerSrc =
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
@@ -180,7 +187,7 @@
         inputArchivos.value = "";
     });
 
-    // Drag and drop
+    // DRAG AND DROP
     dropzone.addEventListener("dragover", (e) => {
         e.preventDefault();
         dropzone.classList.add("active");
@@ -196,6 +203,7 @@
         agregarArchivos(e.dataTransfer.files);
     });
 
+    // AGREGAR ARCHIVOS
     function agregarArchivos(nuevos) {
         for (const archivo of nuevos) {
             if (archivosSeleccionados.length >= MAX_ARCHIVOS) {
@@ -215,6 +223,7 @@
         renderizarArchivos();
     }
 
+    // MOSTRAR ARCHIVOS
     function renderizarArchivos() {
         listaArchivos.innerHTML = "";
 
@@ -253,12 +262,14 @@
         btnProcesar.disabled = archivosSeleccionados.length === 0;
     }
 
+    // TAMAÑO
     function formatearTamaño(bytes) {
         if (bytes < 1024) return bytes + " B";
         if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
         return (bytes / (1024 * 1024)).toFixed(2) + " MB";
     }
 
+    // PROCESAR
     btnProcesar.addEventListener("click", procesarArchivos);
 
     async function procesarArchivos() {
@@ -286,6 +297,7 @@
         }
     }
 
+    // DETECTAR FORMATO
     async function extraerTexto(archivo) {
         const extension = archivo.name.split(".").pop().toLowerCase();
 
@@ -325,13 +337,15 @@
             const lector = new FileReader();
 
             lector.onload = () => resolve(lector.result);
-            lector.onerror = () => reject(new Error("No se pudo leer el TXT."));
+            lector.onerror = () => reject(
+                new Error("No se pudo leer el TXT.")
+            );
 
             lector.readAsText(archivo);
         });
     }
 
-    // OCR IMAGEN
+    // IMAGEN OCR
     async function procesarImagen(archivo) {
         const resultado = await Tesseract.recognize(
             archivo,
@@ -379,6 +393,7 @@
         return textoCompleto.trim();
     }
 
+    // OCR PARA PDF ESCANEADO
     async function OCRPaginaPDF(pagina) {
         const viewport = pagina.getViewport({ scale: 2 });
         const canvas = document.createElement("canvas");
