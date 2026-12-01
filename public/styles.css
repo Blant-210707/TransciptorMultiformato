@@ -1,3 +1,4 @@
+
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 :root {
@@ -38,10 +39,7 @@ body {
     padding: 45px 0 70px;
 }
 
-
-/* =========================
-   BRAND / LOGO
-========================= */
+/* BRAND / LOGO */
 
 .brand {
     display: flex;
@@ -90,10 +88,7 @@ body {
     user-select: none;
 }
 
-
-/* =========================
-   HERO
-========================= */
+/* HERO */
 
 .hero {
     padding: 10px 0 40px;
@@ -119,16 +114,12 @@ h1 {
 
 .hero p {
     color: var(--text-secondary);
-    font-family: 'Manrope', sans-serif;
     font-size: 16px;
     line-height: 1.8;
     max-width: 620px;
 }
 
-
-/* =========================
-   MAIN CARD
-========================= */
+/* MAIN CARD */
 
 .card {
     background: var(--surface);
@@ -138,10 +129,7 @@ h1 {
     box-shadow: 0 8px 30px rgba(32, 42, 53, .035);
 }
 
-
-/* =========================
-   UPLOAD
-========================= */
+/* UPLOAD */
 
 .dropzone {
     border: 2px dashed #d5cec3;
@@ -150,6 +138,7 @@ h1 {
     text-align: center;
     background: #faf9f6;
     transition: .25s ease;
+    cursor: pointer;
 }
 
 .dropzone:hover,
@@ -161,6 +150,7 @@ h1 {
 .icon {
     font-size: 48px;
     color: var(--accent);
+    font-weight: 400;
 }
 
 .dropzone h2 {
@@ -172,15 +162,16 @@ h1 {
 
 .dropzone p {
     color: var(--text-secondary);
-    font-family: 'Manrope', sans-serif;
     font-size: 14px;
     line-height: 1.7;
 }
 
+.file-info {
+    color: var(--text-light) !important;
+    font-size: 12px !important;
+}
 
-/* =========================
-   BUTTONS
-========================= */
+/* BUTTONS */
 
 .btn {
     border: 1px solid var(--border);
@@ -219,12 +210,10 @@ h1 {
 .btn:disabled {
     opacity: .45;
     cursor: not-allowed;
+    transform: none;
 }
 
-
-/* =========================
-   FILE LIST
-========================= */
+/* FILE LIST */
 
 .file-list {
     display: grid;
@@ -249,6 +238,11 @@ h1 {
     background: #f6f3ed;
 }
 
+.file-information {
+    min-width: 0;
+    flex: 1;
+}
+
 .file-item strong {
     display: block;
     overflow: hidden;
@@ -261,7 +255,6 @@ h1 {
     display: block;
     color: var(--text-secondary);
     margin-top: 6px;
-    font-family: 'Manrope', sans-serif;
     font-size: 12px;
 }
 
@@ -282,10 +275,7 @@ h1 {
     background: #f1d5d3;
 }
 
-
-/* =========================
-   FORMAT CARDS
-========================= */
+/* FORMAT CARDS */
 
 .formats {
     display: grid;
@@ -318,15 +308,11 @@ h1 {
 
 .formats small {
     color: var(--text-secondary);
-    font-family: 'Manrope', sans-serif;
     font-size: 12px;
     line-height: 1.6;
 }
 
-
-/* =========================
-   SECTION TITLES
-========================= */
+/* SECTION TITLES */
 
 .section-title {
     margin-bottom: 22px;
@@ -343,13 +329,9 @@ h1 {
     color: var(--text-secondary);
     font-size: 14px;
     line-height: 1.7;
-    font-family: 'Manrope', sans-serif;
 }
 
-
-/* =========================
-   RESULTS
-========================= */
+/* RESULTS */
 
 #results {
     margin-top: 20px;
@@ -373,27 +355,17 @@ h1 {
     justify-content: space-between;
     align-items: center;
     gap: 15px;
+    margin-bottom: 18px;
 }
 
 .result-header h3 {
     font-family: 'Space Grotesk', sans-serif;
     font-size: 20px;
-    margin: 10px 0 18px;
+    margin: 0;
     word-break: break-word;
 }
 
-.type {
-    color: var(--accent);
-    font-size: 11px;
-    letter-spacing: 2px;
-    font-weight: 800;
-    text-transform: uppercase;
-}
-
-
-/* =========================
-   COPY BUTTON
-========================= */
+/* COPY BUTTON */
 
 .copy {
     border: 1px solid var(--border);
@@ -405,6 +377,7 @@ h1 {
     font-family: 'Manrope', sans-serif;
     font-weight: 700;
     transition: .2s ease;
+    flex-shrink: 0;
 }
 
 .copy:hover {
@@ -413,10 +386,7 @@ h1 {
     border-color: #e7c2ab;
 }
 
-
-/* =========================
-   TEXTAREA
-========================= */
+/* TEXTAREA */
 
 textarea {
     width: 100%;
@@ -438,45 +408,7 @@ textarea:focus {
     border-color: var(--accent);
 }
 
-
-/* =========================
-   DETAILS / SEGMENTS
-========================= */
-
-details {
-    margin-top: 18px;
-    color: var(--text-secondary);
-    font-family: 'Manrope', sans-serif;
-    font-size: 14px;
-}
-
-summary {
-    cursor: pointer;
-    font-weight: 600;
-    transition: .2s;
-}
-
-summary:hover {
-    color: var(--accent);
-}
-
-.segments {
-    margin-top: 12px;
-    display: grid;
-    gap: 10px;
-}
-
-.segments div {
-    padding: 13px 15px;
-    background: #faf9f6;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-}
-
-
-/* =========================
-   ALERTS
-========================= */
+/* ALERTS */
 
 .alert {
     background: #f9e8e7;
@@ -485,15 +417,11 @@ summary:hover {
     padding: 15px 18px;
     border-radius: 12px;
     margin-bottom: 18px;
-    font-family: 'Manrope', sans-serif;
     font-size: 14px;
     line-height: 1.6;
 }
 
-
-/* =========================
-   FOOTER
-========================= */
+/* FOOTER */
 
 .footer {
     border-top: 1px solid var(--border);
@@ -501,7 +429,6 @@ summary:hover {
     padding-top: 25px;
     color: var(--text-light);
     font-size: 12px;
-    font-family: 'Manrope', sans-serif;
 }
 
 .footer-brand {
@@ -515,12 +442,10 @@ summary:hover {
 
 .footer p {
     margin: 0;
+    line-height: 1.7;
 }
 
-
-/* =========================
-   RESPONSIVE
-========================= */
+/* RESPONSIVE */
 
 @media (max-width: 700px) {
 
@@ -571,7 +496,6 @@ summary:hover {
     }
 }
 
-
 @media (max-width: 400px) {
 
     .formats {
@@ -586,4 +510,7 @@ summary:hover {
         font-size: 19px;
     }
 
+    .result-header h3 {
+        font-size: 17px;
+    }
 }
