@@ -34,7 +34,6 @@
 
         <div class="brand-info">
             <span class="brand-name">TRANSFORM</span>
-            <span class="brand-subtitle">FILE CONVERSION STUDIO</span>
         </div>
     </header>
 
@@ -368,7 +367,6 @@
                 .map(item => item.str)
                 .join(" ");
 
-            // Si la página no contiene texto, se usa OCR
             if (!textoPagina.trim()) {
                 textoPagina = await OCRPaginaPDF(pagina);
             }
