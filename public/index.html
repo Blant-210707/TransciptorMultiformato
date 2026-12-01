@@ -1,694 +1,278 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <meta name="theme-color" content="#f4f1ea">
-    <meta name="description" content="Convierte archivos de audio, imágenes y documentos en texto de forma sencilla.">
-
-    <title>TRANSFORM | Conversión de archivos</title>
-
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Transcriptor Multiformato</title>
     <link rel="stylesheet" href="/styles.css">
 
-    <!-- OCR para imágenes -->
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-
-    <!-- Lectura de documentos Word -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs" type="module"></script>
     <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
 </head>
-
 <body>
 
-    <div class="container">
+<div class="container">
 
-        <!-- =========================
-             ENCABEZADO / LOGO
-        ========================== -->
+    <header class="hero">
+        <div>
+            <span class="tag">TRANSCRIPTOR MULTIFORMATO</span>
+            <h1>Convierte tus archivos<br>en texto.</h1>
+            <p>Audio, imágenes y documentos en un solo lugar.</p>
+        </div>
+    </header>
 
-        <header class="brand">
+    <section class="card uploader">
 
-            <div class="brand-icon">
-                <svg viewBox="0 0 100 100" fill="none">
-                    <path d="M27 18 H58 L73 33 V48"
-                        stroke="currentColor"
-                        stroke-width="9"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"/>
+        <div class="dropzone" id="dropzone">
+            <div class="icon">＋</div>
+            <h2>Selecciona o arrastra tus archivos</h2>
+            <p>Máximo 3 archivos · TXT, PDF, DOCX, imágenes y audio</p>
+            <button class="btn" id="btnSeleccionar">Escoger archivos</button>
+        </div>
 
-                    <path d="M58 18 V34 H73"
-                        stroke="currentColor"
-                        stroke-width="9"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"/>
+        <input type="file" id="archivos" multiple hidden accept=".mp3,.wav,.m4a,.aac,.ogg,.flac,.png,.jpg,.jpeg,.webp,.bmp,.tiff,.pdf,.docx,.txt">
 
-                    <path d="M73 55 V72 H43"
-                        stroke="currentColor"
-                        stroke-width="9"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"/>
+        <div id="listaArchivos" class="file-list"></div>
 
-                    <path d="M54 61 L43 72 L54 83"
-                        stroke="currentColor"
-                        stroke-width="9"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"/>
-                </svg>
-            </div>
+        <button class="btn primary" id="btnTranscribir" disabled>
+            PROCESAR ARCHIVOS
+        </button>
 
-            <div class="brand-info">
-                <div class="brand-name">TRANSFORM</div>
-                <div class="brand-subtitle">FILE CONVERSION STUDIO</div>
-            </div>
+    </section>
 
-        </header>
+    <section class="formats">
 
+        <div>
+            <b>🎧 AUDIO</b>
+            <small>MP3, WAV, M4A, FLAC...</small>
+        </div>
 
-        <!-- =========================
-             PRESENTACIÓN
-        ========================== -->
+        <div>
+            <b>🖼️ IMAGEN</b>
+            <small>PNG, JPG, WEBP...</small>
+        </div>
 
-        <header class="hero">
+        <div>
+            <b>📄 DOCUMENTO</b>
+            <small>PDF, DOCX, TXT</small>
+        </div>
 
+    </section>
+
+    <section id="results"></section>
+
+</div>
+
+<script type="module">
+
+const input = document.getElementById('archivos'),
+btn = document.getElementById('btnSeleccionar'),
+zone = document.getElementById('dropzone'),
+list = document.getElementById('listaArchivos'),
+process = document.getElementById('btnTranscribir'),
+results = document.getElementById('results');
+
+let files = [];
+
+btn.onclick = () => input.click();
+
+input.onchange = () => add(input.files);
+
+['dragenter', 'dragover'].forEach(e =>
+    zone.addEventListener(e, x => {
+        x.preventDefault();
+        zone.classList.add('active');
+    })
+);
+
+['dragleave', 'drop'].forEach(e =>
+    zone.addEventListener(e, x => {
+        x.preventDefault();
+        zone.classList.remove('active');
+    })
+);
+
+zone.addEventListener('drop', e => add(e.dataTransfer.files));
+
+function add(items) {
+    for (const f of items) {
+        if (files.length >= 3) {
+            alert('Máximo 3 archivos.');
+            break;
+        }
+
+        if (!files.some(x => x.name === f.name && x.size === f.size))
+            files.push(f);
+    }
+
+    show();
+}
+
+function show() {
+    list.innerHTML = '';
+
+    files.forEach((f, i) => {
+        let d = document.createElement('div');
+        d.className = 'file-item';
+
+        d.innerHTML = `
             <div>
-                <span class="tag">HERRAMIENTA MULTIFORMATO</span>
-
-                <h1>
-                    Convierte tus archivos
-                    <br>
-                    en texto.
-                </h1>
-
-                <p>
-                    Transforma audio, imágenes y documentos en texto
-                    desde un solo lugar. Rápido, sencillo y práctico.
-                </p>
+                <strong>${esc(f.name)}</strong>
+                <small>${size(f.size)}</small>
             </div>
-
-        </header>
-
-
-        <!-- =========================
-             CARGA DE ARCHIVOS
-        ========================== -->
-
-        <main>
-
-            <section class="card uploader">
-
-                <div class="dropzone" id="dropzone">
-
-                    <div class="icon">↑</div>
-
-                    <h2>Sube tus archivos</h2>
-
-                    <p>
-                        Arrastra tus archivos aquí o selecciónalos
-                        desde tu dispositivo.
-                    </p>
-
-                    <p>
-                        Máximo 3 archivos por procesamiento.
-                    </p>
-
-                    <button
-                        class="btn"
-                        type="button"
-                        id="btnSeleccionar">
-                        Seleccionar archivos
-                    </button>
-
-                </div>
-
-
-                <!-- Selector de archivos -->
-
-                <input
-                    type="file"
-                    id="archivos"
-                    multiple
-                    hidden
-                    accept=".mp3,.wav,.m4a,.aac,.ogg,.flac,.png,.jpg,.jpeg,.webp,.bmp,.tiff,.pdf,.docx,.txt">
-
-
-                <!-- Lista de archivos seleccionados -->
-
-                <div
-                    id="listaArchivos"
-                    class="file-list">
-                </div>
-
-
-                <!-- Botón de procesamiento -->
-
-                <button
-                    class="btn primary"
-                    type="button"
-                    id="btnTranscribir"
-                    disabled>
-                    PROCESAR ARCHIVOS
-                </button>
-
-            </section>
-
-
-            <!-- =========================
-                 FORMATOS COMPATIBLES
-            ========================== -->
-
-            <section class="formats-section">
-
-                <div class="section-title">
-
-                    <span class="tag">COMPATIBILIDAD</span>
-
-                    <h2>Formatos compatibles</h2>
-
-                </div>
-
-
-                <section class="formats">
-
-                    <div>
-                        <b>AUDIO</b>
-                        <small>
-                            MP3, WAV, M4A, AAC, OGG, FLAC
-                        </small>
-                    </div>
-
-                    <div>
-                        <b>IMÁGENES</b>
-                        <small>
-                            PNG, JPG, WEBP, BMP, TIFF
-                        </small>
-                    </div>
-
-                    <div>
-                        <b>DOCUMENTOS</b>
-                        <small>
-                            PDF, DOCX, TXT
-                        </small>
-                    </div>
-
-                    <div>
-                        <b>PROCESAMIENTO</b>
-                        <small>
-                            OCR y Workers AI
-                        </small>
-                    </div>
-
-                </section>
-
-            </section>
-
-
-            <!-- =========================
-                 RESULTADOS
-            ========================== -->
-
-            <section class="results-section">
-
-                <div class="section-title">
-
-                    <span class="tag">PROCESAMIENTO</span>
-
-                    <h2>Resultados</h2>
-
-                    <p>
-                        El texto extraído de tus archivos aparecerá aquí.
-                    </p>
-
-                </div>
-
-                <section id="results"></section>
-
-            </section>
-
-        </main>
-
-
-        <!-- =========================
-             FOOTER
-        ========================== -->
-
-        <footer class="footer">
-
-            <div class="footer-brand">
-                TRANSFORM
-            </div>
-
-            <p>
-                Herramienta de conversión multiformato.
-            </p>
-
-        </footer>
-
-    </div>
-
-
-    <!-- =========================
-         JAVASCRIPT
-    ========================== -->
-
-    <script type="module">
-
-        const input = document.getElementById('archivos');
-        const btn = document.getElementById('btnSeleccionar');
-        const zone = document.getElementById('dropzone');
-        const list = document.getElementById('listaArchivos');
-        const process = document.getElementById('btnTranscribir');
-        const results = document.getElementById('results');
-
-        let files = [];
-
-
-        // =========================
-        // SELECCIONAR ARCHIVOS
-        // =========================
-
-        btn.onclick = () => input.click();
-
-        input.onchange = () => {
-            add(input.files);
-            input.value = '';
+            <button type="button">×</button>
+        `;
+
+        d.querySelector('button').onclick = () => {
+            files.splice(i, 1);
+            show();
         };
 
+        list.append(d);
+    });
 
-        // =========================
-        // DRAG & DROP
-        // =========================
+    process.disabled = !files.length;
+}
 
-        ['dragenter', 'dragover'].forEach(event => {
+function esc(s) {
+    let d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+}
 
-            zone.addEventListener(event, e => {
+function size(n) {
+    return n < 1024
+        ? n + ' B'
+        : n < 1048576
+        ? (n / 1024).toFixed(1) + ' KB'
+        : (n / 1048576).toFixed(1) + ' MB';
+}
 
-                e.preventDefault();
+process.onclick = async () => {
+    process.disabled = true;
+    process.textContent = 'PROCESANDO...';
+    results.innerHTML = '';
 
-                zone.classList.add('active');
+    for (const f of files) {
+        let text = '';
 
-            });
+        try {
+            const ext = f.name.split('.').pop().toLowerCase();
 
-        });
+            if (ext === 'txt') {
+                text = await f.text();
+            }
 
+            else if (['png', 'jpg', 'jpeg', 'webp', 'bmp', 'tiff'].includes(ext)) {
+                const r = await Tesseract.recognize(f, 'spa+eng');
+                text = r.data.text;
+            }
 
-        ['dragleave', 'drop'].forEach(event => {
-
-            zone.addEventListener(event, e => {
-
-                e.preventDefault();
-
-                zone.classList.remove('active');
-
-            });
-
-        });
-
-
-        zone.addEventListener('drop', e => {
-
-            add(e.dataTransfer.files);
-
-        });
-
-
-        // =========================
-        // AGREGAR ARCHIVOS
-        // =========================
-
-        function add(items) {
-
-            for (const f of items) {
-
-                if (files.length >= 3) {
-
-                    alert('Máximo 3 archivos.');
-
-                    break;
-
-                }
-
-                const duplicate = files.some(
-                    x => x.name === f.name && x.size === f.size
+            else if (ext === 'pdf') {
+                const pdfjs = await import(
+                    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs'
                 );
 
-                if (!duplicate) {
+                pdfjs.GlobalWorkerOptions.workerSrc =
+                    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs';
 
-                    files.push(f);
+                const pdf = await pdfjs.getDocument({
+                    data: await f.arrayBuffer()
+                }).promise;
 
-                }
+                let parts = [];
 
-            }
+                for (let p = 1; p <= pdf.numPages; p++) {
+                    const page = await pdf.getPage(p),
+                    content = await page.getTextContent();
 
-            show();
+                    let t = content.items.map(x => x.str).join(' ');
 
-        }
+                    if (!t.trim()) {
+                        const canvas = document.createElement('canvas'),
+                        v = page.getViewport({ scale: 2 });
 
+                        canvas.width = v.width;
+                        canvas.height = v.height;
 
-        // =========================
-        // MOSTRAR ARCHIVOS
-        // =========================
+                        await page.render({
+                            canvasContext: canvas.getContext('2d'),
+                            viewport: v
+                        }).promise;
 
-        function show() {
-
-            list.innerHTML = '';
-
-            files.forEach((f, i) => {
-
-                const d = document.createElement('div');
-
-                d.className = 'file-item';
-
-                d.innerHTML = `
-                    <div>
-                        <strong>${esc(f.name)}</strong>
-                        <small>${size(f.size)}</small>
-                    </div>
-
-                    <button type="button" aria-label="Eliminar archivo">
-                        ×
-                    </button>
-                `;
-
-                d.querySelector('button').onclick = () => {
-
-                    files.splice(i, 1);
-
-                    show();
-
-                };
-
-                list.append(d);
-
-            });
-
-            process.disabled = !files.length;
-
-        }
-
-
-        // =========================
-        // SEGURIDAD HTML
-        // =========================
-
-        function esc(s) {
-
-            const d = document.createElement('div');
-
-            d.textContent = s;
-
-            return d.innerHTML;
-
-        }
-
-
-        // =========================
-        // TAMAÑO DE ARCHIVOS
-        // =========================
-
-        function size(n) {
-
-            if (n < 1024) {
-
-                return n + ' B';
-
-            }
-
-            if (n < 1048576) {
-
-                return (n / 1024).toFixed(1) + ' KB';
-
-            }
-
-            return (n / 1048576).toFixed(1) + ' MB';
-
-        }
-
-
-        // =========================
-        // PROCESAR ARCHIVOS
-        // =========================
-
-        process.onclick = async () => {
-
-            process.disabled = true;
-
-            process.textContent = 'PROCESANDO...';
-
-            results.innerHTML = '';
-
-            try {
-
-                for (const f of files) {
-
-                    let text = '';
-
-                    try {
-
-                        const ext = f.name
-                            .split('.')
-                            .pop()
-                            .toLowerCase();
-
-
-                        // TXT
-
-                        if (ext === 'txt') {
-
-                            text = await f.text();
-
-                        }
-
-
-                        // IMÁGENES / OCR
-
-                        else if (
-                            ['png', 'jpg', 'jpeg', 'webp', 'bmp', 'tiff']
-                            .includes(ext)
-                        ) {
-
-                            const r = await Tesseract.recognize(
-                                f,
-                                'spa+eng'
-                            );
-
-                            text = r.data.text;
-
-                        }
-
-
-                        // PDF
-
-                        else if (ext === 'pdf') {
-
-                            const pdfjs = await import(
-                                'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs'
-                            );
-
-                            pdfjs.GlobalWorkerOptions.workerSrc =
-                                'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs';
-
-                            const pdf = await pdfjs.getDocument({
-                                data: await f.arrayBuffer()
-                            }).promise;
-
-                            let parts = [];
-
-                            for (
-                                let p = 1;
-                                p <= pdf.numPages;
-                                p++
-                            ) {
-
-                                const page = await pdf.getPage(p);
-
-                                const content = await page.getTextContent();
-
-                                let t = content.items
-                                    .map(x => x.str)
-                                    .join(' ');
-
-
-                                // OCR si la página no contiene texto
-
-                                if (!t.trim()) {
-
-                                    const canvas =
-                                        document.createElement('canvas');
-
-                                    const v = page.getViewport({
-                                        scale: 2
-                                    });
-
-                                    canvas.width = v.width;
-
-                                    canvas.height = v.height;
-
-                                    await page.render({
-                                        canvasContext:
-                                            canvas.getContext('2d'),
-                                        viewport: v
-                                    }).promise;
-
-                                    const r = await Tesseract.recognize(
-                                        canvas,
-                                        'spa+eng'
-                                    );
-
-                                    t = r.data.text;
-
-                                }
-
-                                parts.push(
-                                    '--- Página ' + p + ' ---\n' + t
-                                );
-
-                            }
-
-                            text = parts.join('\n\n');
-
-                        }
-
-
-                        // DOCX
-
-                        else if (ext === 'docx') {
-
-                            const ab = await f.arrayBuffer();
-
-                            const res = await mammoth.extractRawText({
-                                arrayBuffer: ab
-                            });
-
-                            text = res.value;
-
-                        }
-
-
-                        // AUDIO
-
-                        else if (
-                            ['mp3', 'wav', 'm4a', 'aac', 'ogg', 'flac']
-                            .includes(ext)
-                        ) {
-
-                            const fd = new FormData();
-
-                            fd.append('file', f);
-
-                            const response = await fetch(
-                                '/api/transcribe',
-                                {
-                                    method: 'POST',
-                                    body: fd
-                                }
-                            );
-
-                            const data = await response.json();
-
-                            if (!response.ok) {
-
-                                throw new Error(
-                                    data.error ||
-                                    'Error de transcripción'
-                                );
-
-                            }
-
-                            text = data.text || '';
-
-                        }
-
-
-                        // FORMATOS NO COMPATIBLES
-
-                        else {
-
-                            throw new Error(
-                                'Formato no compatible.'
-                            );
-
-                        }
-
-                    } catch (e) {
-
-                        text = 'ERROR: ' + e.message;
-
+                        const r = await Tesseract.recognize(canvas, 'spa+eng');
+                        t = r.data.text;
                     }
 
-                    render(f.name, text);
-
+                    parts.push('--- Página ' + p + ' ---\n' + t);
                 }
 
-            } finally {
-
-                process.disabled = !files.length;
-
-                process.textContent = 'PROCESAR ARCHIVOS';
-
+                text = parts.join('\n\n');
             }
 
-        };
+            else if (ext === 'docx') {
+                const ab = await f.arrayBuffer();
+                const res = await mammoth.extractRawText({ arrayBuffer: ab });
+                text = res.value;
+            }
 
+            else if (['mp3', 'wav', 'm4a', 'aac', 'ogg', 'flac'].includes(ext)) {
+                const fd = new FormData();
+                fd.append('file', f);
 
-        // =========================
-        // MOSTRAR RESULTADOS
-        // =========================
+                const response = await fetch('/api/transcribe', {
+                    method: 'POST',
+                    body: fd
+                });
 
-        function render(name, text) {
+                const data = await response.json();
 
-            const card = document.createElement('article');
+                if (!response.ok)
+                    throw new Error(data.error || 'Error de transcripción');
 
-            card.className = 'result-card';
+                text = data.text || '';
+            }
 
-            card.innerHTML = `
-                <div class="result-header">
+            else {
+                throw new Error('Formato no compatible.');
+            }
 
-                    <div>
-                        <span class="type">RESULTADO</span>
-                        <h3>${esc(name)}</h3>
-                    </div>
-
-                    <button class="copy" type="button">
-                        COPIAR TEXTO
-                    </button>
-
-                </div>
-
-                <textarea readonly></textarea>
-            `;
-
-            card.querySelector('textarea').value = text;
-
-            card.querySelector('.copy').onclick = async () => {
-
-                try {
-
-                    await navigator.clipboard.writeText(text);
-
-                    card.querySelector('.copy').textContent = 'COPIADO';
-
-                    setTimeout(() => {
-
-                        card.querySelector('.copy').textContent =
-                            'COPIAR TEXTO';
-
-                    }, 1500);
-
-                } catch {
-
-                    alert('No se pudo copiar el texto.');
-
-                }
-
-            };
-
-            results.append(card);
-
+        } catch (e) {
+            text = 'ERROR: ' + e.message;
         }
 
-    </script>
+        render(f.name, text);
+    }
 
+    process.disabled = false;
+    process.textContent = 'PROCESAR ARCHIVOS';
+};
+
+function render(name, text) {
+    const card = document.createElement('article');
+    card.className = 'result-card';
+
+    card.innerHTML = `
+        <div class="result-header">
+            <div>
+                <span class="type">RESULTADO</span>
+                <h3>${esc(name)}</h3>
+            </div>
+            <button class="copy">COPIAR</button>
+        </div>
+        <textarea readonly></textarea>
+    `;
+
+    card.querySelector('textarea').value = text;
+
+    card.querySelector('.copy').onclick = () =>
+        navigator.clipboard.writeText(text);
+
+    results.append(card);
+}
+
+</script>
 </body>
 </html>
