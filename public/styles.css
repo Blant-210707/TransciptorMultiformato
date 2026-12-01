@@ -344,3 +344,6 @@ function render(name, text) {
 </script>
 </body>
 </html>
+        .brand-subtitle {
+    text-decoration: none;
+}
