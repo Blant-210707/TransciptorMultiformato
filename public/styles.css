@@ -1,1 +1,36 @@
 
+<div class="brand">
+    <div class="brand-icon">
+        <svg viewBox="0 0 100 100" fill="none">
+            <path d="M27 18 H58 L73 33 V48"
+                stroke="currentColor"
+                stroke-width="9"
+                stroke-linecap="round"
+                stroke-linejoin="round"/>
+
+            <path d="M58 18 V34 H73"
+                stroke="currentColor"
+                stroke-width="9"
+                stroke-linecap="round"
+                stroke-linejoin="round"/>
+
+            <path d="M73 55 V72 H43"
+                stroke="currentColor"
+                stroke-width="9"
+                stroke-linecap="round"
+                stroke-linejoin="round"/>
+
+            <path d="M54 61 L43 72 L54 83"
+                stroke="currentColor"
+                stroke-width="9"
+                stroke-linecap="round"
+                stroke-linejoin="round"/>
+        </svg>
+    </div>
+
+    <div>
+        <div class="brand-name">TRANSFORM</div>
+        <div class="brand-subtitle">FILE CONVERSION STUDIO</div>
+    </div>
+</div>
+
