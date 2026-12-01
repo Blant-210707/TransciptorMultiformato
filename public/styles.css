@@ -39,7 +39,10 @@ body {
     padding: 45px 0 70px;
 }
 
-/* LOGO */
+
+/* =========================
+   BRAND / LOGO
+========================= */
 
 .brand {
     display: flex;
@@ -57,11 +60,17 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
 }
 
 .brand-icon svg {
     width: 29px;
     height: 29px;
+}
+
+.brand-info {
+    display: flex;
+    flex-direction: column;
 }
 
 .brand-name {
@@ -79,7 +88,10 @@ body {
     margin-top: 3px;
 }
 
-/* HERO */
+
+/* =========================
+   HERO
+========================= */
 
 .hero {
     padding: 10px 0 40px;
@@ -111,7 +123,10 @@ h1 {
     max-width: 620px;
 }
 
-/* MAIN CARD */
+
+/* =========================
+   MAIN CARD
+========================= */
 
 .card {
     background: var(--surface);
@@ -121,7 +136,10 @@ h1 {
     box-shadow: 0 8px 30px rgba(32, 42, 53, .035);
 }
 
-/* UPLOAD */
+
+/* =========================
+   UPLOAD
+========================= */
 
 .dropzone {
     border: 2px dashed #d5cec3;
@@ -157,7 +175,10 @@ h1 {
     line-height: 1.7;
 }
 
-/* BUTTONS */
+
+/* =========================
+   BUTTONS
+========================= */
 
 .btn {
     border: 1px solid var(--border);
@@ -198,7 +219,10 @@ h1 {
     cursor: not-allowed;
 }
 
-/* FILES */
+
+/* =========================
+   FILE LIST
+========================= */
 
 .file-list {
     display: grid;
@@ -256,7 +280,14 @@ h1 {
     background: #f1d5d3;
 }
 
-/* FORMATS */
+
+/* =========================
+   FORMAT CARDS
+========================= */
+
+.formats-section {
+    margin-top: 55px;
+}
 
 .formats {
     display: grid;
@@ -294,7 +325,10 @@ h1 {
     line-height: 1.6;
 }
 
-/* SECTION TITLES */
+
+/* =========================
+   SECTION TITLES
+========================= */
 
 .section-title {
     margin-bottom: 22px;
@@ -307,7 +341,21 @@ h1 {
     margin: 10px 0 0;
 }
 
-/* RESULTS */
+.section-title p {
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.7;
+    font-family: 'Manrope', sans-serif;
+}
+
+
+/* =========================
+   RESULTS
+========================= */
+
+.results-section {
+    margin-top: 55px;
+}
 
 .result-card {
     background: var(--surface);
@@ -344,7 +392,10 @@ h1 {
     text-transform: uppercase;
 }
 
-/* COPY */
+
+/* =========================
+   COPY BUTTON
+========================= */
 
 .copy {
     border: 1px solid var(--border);
@@ -364,7 +415,10 @@ h1 {
     border-color: #e7c2ab;
 }
 
-/* TEXTAREA */
+
+/* =========================
+   TEXTAREA
+========================= */
 
 textarea {
     width: 100%;
@@ -386,7 +440,10 @@ textarea:focus {
     border-color: var(--accent);
 }
 
-/* DETAILS */
+
+/* =========================
+   DETAILS
+========================= */
 
 details {
     margin-top: 18px;
@@ -418,7 +475,10 @@ summary:hover {
     border-radius: 10px;
 }
 
-/* ALERT */
+
+/* =========================
+   ALERTS
+========================= */
 
 .alert {
     background: #f9e8e7;
@@ -432,9 +492,40 @@ summary:hover {
     line-height: 1.6;
 }
 
-/* RESPONSIVE */
+
+/* =========================
+   FOOTER
+========================= */
+
+.footer {
+    border-top: 1px solid var(--border);
+    margin-top: 70px;
+    padding-top: 25px;
+    color: var(--text-light);
+    font-size: 12px;
+    font-family: 'Manrope', sans-serif;
+}
+
+.footer-brand {
+    font-family: 'Space Grotesk', sans-serif;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+.footer p {
+    margin: 0;
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
 
 @media (max-width: 700px) {
+
     .container {
         padding: 30px 0 50px;
     }
@@ -476,9 +567,16 @@ summary:hover {
     .result-card {
         padding: 20px;
     }
+
+    .footer {
+        margin-top: 45px;
+    }
+
 }
 
+
 @media (max-width: 400px) {
+
     .formats {
         grid-template-columns: repeat(2, 1fr);
     }
@@ -490,4 +588,5 @@ summary:hover {
     .brand-name {
         font-size: 19px;
     }
+
 }
